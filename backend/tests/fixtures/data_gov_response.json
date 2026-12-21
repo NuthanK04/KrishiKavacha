@@ -1,0 +1,25 @@
+{
+  "_note": "TEST FIXTURE ONLY. Shape modelled on the data.gov.in resource API; values are invented for tests. Replace with a saved real response (scripts/check_data_gov.py --save) once you have API access.",
+  "title": "Current Daily Price of Various Commodities from Various Markets (Mandi)",
+  "total": 3,
+  "count": 3,
+  "limit": "2",
+  "offset": "0",
+  "field": [
+    {"id": "state", "type": "keyword"},
+    {"id": "district", "type": "keyword"},
+    {"id": "market", "type": "keyword"},
+    {"id": "commodity", "type": "keyword"},
+    {"id": "variety", "type": "keyword"},
+    {"id": "grade", "type": "keyword"},
+    {"id": "arrival_date", "type": "date"},
+    {"id": "min_price", "type": "double"},
+    {"id": "max_price", "type": "double"},
+    {"id": "modal_price", "type": "double"}
+  ],
+  "records": [
+    {"state": "Karnataka", "district": "Kolar", "market": "Kolar", "commodity": "Tomato", "variety": "Local", "grade": "FAQ", "arrival_date": "19/12/2026", "min_price": "1500", "max_price": "2600", "modal_price": "2200"},
+    {"state": "Karnataka", "district": "Kolar", "market": "Kolar", "commodity": "Onion", "variety": "Big", "grade": "FAQ", "arrival_date": "19/12/2026", "min_price": "2000", "max_price": "3000", "modal_price": "2800"},
+    {"state": "Karnataka", "district": "Mysore", "market": "Mysore (Bandipalya)", "commodity": "Potato", "variety": "Local", "grade": "FAQ", "arrival_date": "19/12/2026", "min_price": "1600", "max_price": "2000", "modal_price": "1800"}
+  ]
+}

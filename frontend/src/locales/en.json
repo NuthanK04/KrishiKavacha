@@ -1,0 +1,307 @@
+{
+  "brand": { "name": "KrishiKavach", "tagline": "Right Price. Fair Trade. Empowered Farmers." },
+  "nav": {
+    "prices": "Market prices",
+    "compare": "Compare markets",
+    "history": "Price history",
+    "check": "Check an offer",
+    "best": "Best market",
+    "dashboard": "My dashboard",
+    "admin": "Admin",
+    "login": "Log in",
+    "register": "Get SMS alerts",
+    "logout": "Log out",
+    "menu": "Menu",
+    "about": "About",
+    "language": "Language"
+  },
+  "common": {
+    "loading": "Loading…",
+    "retry": "Try again",
+    "error": "Could not load this. {{message}}",
+    "noData": "No prices found for these filters.",
+    "search": "Search",
+    "searchPlaceholder": "Crop or market, e.g. tomato, Kolar",
+    "perKg": "/kg",
+    "source": "Source",
+    "date": "Date",
+    "market": "Market",
+    "commodity": "Crop",
+    "district": "District",
+    "variety": "Variety",
+    "grade": "Grade",
+    "all": "All",
+    "allMarkets": "All markets",
+    "allCrops": "All crops",
+    "save": "Save",
+    "saved": "Saved",
+    "cancel": "Cancel",
+    "remove": "Remove",
+    "quantity": "Quantity (kg)",
+    "modal": "Modal price",
+    "min": "Min",
+    "max": "Max",
+    "choose": "Choose…",
+    "demoBanner": "Demonstration data: these prices are synthetic, for testing only. They are not official market prices.",
+    "demoBadge": "Demo",
+    "stale": "{{age}} days old",
+    "today": "Today",
+    "yesterday": "Yesterday",
+    "reportedOn": "Reported {{date}}",
+    "rupeesPerKg": "₹{{value}}/kg",
+    "previous": "Previous {{date}}: ₹{{value}}/kg",
+    "page": "Page {{page}} of {{pages}}",
+    "next": "Next",
+    "prev": "Previous",
+    "category": {
+      "vegetable": "Vegetables",
+      "fruit": "Fruits",
+      "grain": "Grains",
+      "pulse": "Pulses",
+      "oilseed": "Oilseeds",
+      "spice": "Spices",
+      "other": "Other"
+    },
+    "disclaimer": "Modal prices are market references reported by APMC markets, not guaranteed selling prices. Your price depends on variety, quality, grade and quantity."
+  },
+  "home": {
+    "title": "Know the market price before you sell.",
+    "lede": "KrishiKavach shows the prices APMC markets officially report, sends them to your phone by SMS every morning, and helps you check a trader's offer, even on a keypad phone.",
+    "boardTitle": "{{market}} APMC",
+    "boardAsOf": "Prices reported {{date}}",
+    "boardEmpty": "No prices have been reported for this market yet.",
+    "boardMore": "See all prices",
+    "boardMarket": "Market on the board",
+    "quickTitle": "What did the trader offer?",
+    "quickHint": "Enter the crop, your market and the offer per kg.",
+    "quickSubmit": "Check this offer",
+    "howTitle": "How it works",
+    "steps": [
+      {
+        "title": "Choose your crops and market",
+        "body": "Register with your mobile number and pick the crops you grow and the APMC markets you sell at."
+      },
+      {
+        "title": "Get prices by SMS every morning",
+        "body": "Each morning you get the modal price per kg in Kannada, Hindi or English, with the date the market reported it."
+      },
+      {
+        "title": "Check any offer before you agree",
+        "body": "Compare a trader's offer with the market price and see what you would earn after transport and commission."
+      }
+    ],
+    "featuresTitle": "Built to protect your price",
+    "features": [
+      {
+        "title": "Official prices only",
+        "body": "From AGMARKNET, published by the Government of India. Every price shows its source and date."
+      },
+      {
+        "title": "Works without internet",
+        "body": "Send PRICE TOMATO KOLAR by SMS and get the latest price back in seconds."
+      },
+      {
+        "title": "Net earnings, not just price",
+        "body": "A higher price far away can earn you less. We subtract transport, commission and fees."
+      },
+      {
+        "title": "Honest about old data",
+        "body": "When a market has not reported today, we say so and show the last reported date."
+      }
+    ],
+    "smsTitle": "Daily prices on any phone",
+    "smsBody": "No smartphone or data needed. Register once and choose when you want your SMS. Reply STOP at any time to stop messages.",
+    "smsCta": "Register for SMS alerts",
+    "smsSample": "Example message. Prices shown are illustrative.",
+    "smsCommands": "SMS commands",
+    "faqTitle": "Questions farmers ask",
+    "faq": [
+      {
+        "q": "Where do the prices come from?",
+        "a": "From AGMARKNET, the Government of India's agricultural marketing network, through the Open Government Data Platform (data.gov.in). APMC markets report minimum, maximum and modal prices each trading day."
+      },
+      {
+        "q": "What is the modal price?",
+        "a": "The price at which most of the produce was traded at that market that day. It is a reference point, not a guaranteed price for your produce."
+      },
+      {
+        "q": "Why is the trader offering less than the modal price?",
+        "a": "Quality, grade, variety, quantity and who pays for transport all change the price. A lower offer is not always unfair, but a very low one is worth checking."
+      },
+      {
+        "q": "Does it cost anything?",
+        "a": "KrishiKavach is free for farmers. Your mobile operator does not charge you for receiving SMS."
+      },
+      {
+        "q": "How do I stop the messages?",
+        "a": "Reply STOP to any KrishiKavach SMS, or turn off SMS alerts in your dashboard. Messages stop immediately."
+      }
+    ],
+    "statMarkets": "markets reporting",
+    "statCrops": "crops tracked"
+  },
+  "prices": {
+    "title": "Market prices",
+    "lede": "Latest price reported by each APMC market, per kg. Use the filters to narrow down.",
+    "sort": "Sort by",
+    "sortCommodity": "Crop name",
+    "sortMarket": "Market name",
+    "sortHigh": "Highest price",
+    "sortLow": "Lowest price",
+    "sortDate": "Most recent",
+    "trend": { "up": "Up {{pct}}%", "down": "Down {{pct}}%", "flat": "Steady", "unknown": "—" },
+    "originalUnit": "Reported as ₹{{value}} per quintal",
+    "count": "{{count}} prices",
+    "viewHistory": "History"
+  },
+  "compare": {
+    "title": "Compare markets",
+    "lede": "The latest modal price for one crop at every market that reported it.",
+    "pick": "Choose a crop to compare",
+    "chartLabel": "Modal price by market, ₹ per kg",
+    "highest": "Highest: {{market}} at ₹{{price}}/kg",
+    "lowest": "Lowest: {{market}} at ₹{{price}}/kg"
+  },
+  "history": {
+    "title": "Price history",
+    "lede": "How the modal price moved at one market. Only reported days are shown; gaps mean the market did not report.",
+    "range": "Period",
+    "days": "{{count}} days",
+    "year": "1 year",
+    "change": "Change",
+    "lowest": "Lowest",
+    "highest": "Highest",
+    "average": "Average",
+    "volatility": "Day-to-day volatility",
+    "observations": "{{count}} reported days, {{missing}} without a report",
+    "insufficient": "Not enough reported days for a reliable trend.",
+    "seasonal": "Average by month",
+    "pickBoth": "Choose a market and a crop to see the history."
+  },
+  "check": {
+    "title": "Check a trader's offer",
+    "lede": "Compare the offer with the price the market reported, and see what you could earn by selling at the market after costs.",
+    "offered": "Offered price (₹ per kg)",
+    "transport": "Transport cost to market (₹)",
+    "commission": "Commission (%)",
+    "commissionAmount": "Commission (₹, fixed)",
+    "fees": "Market fees (₹)",
+    "other": "Other costs (₹)",
+    "costsTitle": "Your costs to sell at the market",
+    "costsHint": "Leave as 0 if you don't know. Costs are only subtracted from the market option.",
+    "submit": "Check offer",
+    "result": {
+      "no_reference": "No recent market price to compare with",
+      "above_reference": "The offer is at or above the market price",
+      "close_to_reference": "The offer is close to the market price",
+      "below_reference": "The offer is below the market price",
+      "unusually_low": "The offer is unusually low. Worth checking."
+    },
+    "reference": "Market reference",
+    "difference": "Difference per kg",
+    "percentBelow": "Below market",
+    "atOffer": "If you sell at the offer",
+    "atMarket": "If you sell at the market, after costs",
+    "extra": "Possible extra earnings",
+    "costs": "Total costs",
+    "why": "Why we say this",
+    "report": "Report this low offer anonymously",
+    "reported": "Thank you. Your report was saved without your name or number.",
+    "range30": "Last 30 days at this market: ₹{{low}} to ₹{{high}} per kg"
+  },
+  "best": {
+    "title": "Find the best market to sell",
+    "lede": "Ranked by what you take home after transport, commission and fees, not by price alone.",
+    "addMarket": "Add a market",
+    "costsFor": "Costs for {{market}}",
+    "submit": "Compare earnings",
+    "rank": "Rank",
+    "gross": "Gross",
+    "net": "You take home",
+    "noCosts": "No costs entered",
+    "noMarkets": "Add at least one market, or leave empty to compare every market with a recent price.",
+    "unavailable": "No recent price at: {{markets}}"
+  },
+  "auth": {
+    "loginTitle": "Log in",
+    "loginLede": "We'll send a 6-digit code to your mobile.",
+    "phone": "Mobile number",
+    "phoneHint": "10-digit Indian mobile number",
+    "sendCode": "Send code",
+    "code": "Verification code",
+    "verify": "Verify and log in",
+    "codeSent": "Code sent. It is valid for {{minutes}} minutes.",
+    "devCode": "Development mode: your code is {{code}}",
+    "changeNumber": "Use a different number",
+    "adminTab": "Administrator",
+    "farmerTab": "Farmer",
+    "email": "Email",
+    "password": "Password",
+    "adminLogin": "Log in as administrator",
+    "registerTitle": "Register for SMS price alerts",
+    "registerLede": "Free for farmers. Takes one minute.",
+    "name": "Your name",
+    "village": "Village (optional)",
+    "smsLanguage": "Language for SMS",
+    "consent": "I agree to receive daily market price SMS from KrishiKavach. I can stop them any time by replying STOP.",
+    "registerSubmit": "Register and send code",
+    "haveAccount": "Already registered? Log in",
+    "noAccount": "New here? Register for SMS alerts"
+  },
+  "dashboard": {
+    "title": "Namaskara, {{name}}",
+    "lede": "Latest prices for the crops you follow.",
+    "smsOn": "SMS alerts are on. Next message around {{time}}.",
+    "smsOff": "SMS alerts are off.",
+    "turnOn": "Turn on SMS alerts",
+    "turnOff": "Turn off SMS alerts",
+    "follow": "Follow a crop at a market",
+    "following": "Crops you follow",
+    "emptyFollowing": "You don't follow any crops yet. Choose a crop and market below to get its price every morning.",
+    "add": "Follow",
+    "paused": "Paused",
+    "pause": "Pause",
+    "resume": "Resume",
+    "prefsTitle": "SMS preferences",
+    "time": "Send at",
+    "frequency": "How often",
+    "daily": "Every day",
+    "weekly": "Every Monday",
+    "on_change": "Only when the price changes",
+    "threshold": "Change that triggers an SMS (%)",
+    "lastAvailable": "If today's price isn't reported by 10 AM, send the last reported price with its date",
+    "profileTitle": "Profile",
+    "deleteTitle": "Delete my account",
+    "deleteBody": "This permanently deletes your profile, subscriptions and phone number. It cannot be undone.",
+    "deleteConfirm": "Type DELETE to confirm",
+    "deleteButton": "Delete account"
+  },
+  "admin": {
+    "title": "Administration",
+    "overview": "Overview",
+    "ingestion": "Data ingestion",
+    "sms": "SMS log",
+    "reports": "Offer reports",
+    "farmers": "Farmers",
+    "health": "System health",
+    "refresh": "Fetch prices now",
+    "demoNote": "{{count}} of these price records are demonstration data."
+  },
+  "about": {
+    "title": "About KrishiKavach",
+    "body": [
+      "Many farmers sell to local traders without knowing what the market paid that day. KrishiKavach closes that gap with prices that APMC markets officially report.",
+      "We start in Karnataka and plan to grow across India. The platform never invents prices: if a market has not reported, we say so and show the last reported date.",
+      "A difference between an offer and the market price is not proof of wrongdoing. Quality, grade, variety and costs matter, so we explain every comparison."
+    ]
+  },
+  "footer": {
+    "source": "Price data: AGMARKNET, Directorate of Marketing & Inspection, Government of India, via data.gov.in.",
+    "rights": "KrishiKavach. Free for farmers."
+  },
+  "notFound": {
+    "title": "Page not found",
+    "body": "This page doesn't exist.",
+    "home": "Go to the home page"
+  }
+}

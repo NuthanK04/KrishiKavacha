@@ -1,0 +1,26 @@
+# KrishiKavach backend — runtime dependencies
+# Versions verified to install and pass the test suite together on Python 3.12
+# and 3.13 on 2026-12-19.
+fastapi==0.168.3
+uvicorn[standard]==0.58.0
+pydantic==2.14.4
+pydantic-settings==2.16.4
+email-validator==2.4.0
+python-multipart==0.0.37
+httpx==0.29.0
+
+# Database
+SQLAlchemy==2.1.10
+psycopg[binary]==3.3.10
+alembic==1.20.1
+
+# Auth
+PyJWT==2.15.1
+pwdlib[argon2]==0.4.2
+
+# Jobs and data
+APScheduler==3.11.3
+pandas==3.1.2
+
+# Windows has no system timezone database; zoneinfo needs this for Asia/Kolkata.
+tzdata>=2025.2

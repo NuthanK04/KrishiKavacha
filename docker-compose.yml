@@ -1,0 +1,76 @@
+# Local full stack:  docker compose up --build
+# Then open http://localhost:8080 (frontend) and http://localhost:8000/docs (API).
+# SMS stays in mock mode unless you set SMS_ENABLED=true with real credentials.
+
+x-backend-env: &backend-env
+  APP_ENV: development
+  DATABASE_URL: postgresql+psycopg://krishikavach:krishikavach@db:5432/krishikavach
+  JWT_SECRET_KEY: ${JWT_SECRET_KEY:-local-docker-only-secret-change-me-0123456789}
+  OTP_DEBUG_ECHO: ${OTP_DEBUG_ECHO:-true}
+  DATA_GOV_API_KEY: ${DATA_GOV_API_KEY:-}
+  ADMIN_EMAIL: ${ADMIN_EMAIL:-}
+  ADMIN_PASSWORD: ${ADMIN_PASSWORD:-}
+  SMS_PROVIDER: ${SMS_PROVIDER:-mock}
+  SMS_ENABLED: ${SMS_ENABLED:-false}
+  FRONTEND_URL: http://localhost:8080
+  REDIS_URL: redis://redis:6379/0
+
+services:
+  db:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_USER: krishikavach
+      POSTGRES_PASSWORD: krishikavach
+      POSTGRES_DB: krishikavach
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    ports:
+      - "5433:5432" # 5433 on the host to avoid clashing with a local PostgreSQL
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U krishikavach"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  migrate:
+    build: ./backend
+    environment: *backend-env
+    command: sh -c "alembic upgrade head && python -m app.cli seed"
+    depends_on:
+      db:
+        condition: service_healthy
+
+  api:
+    build: ./backend
+    environment: *backend-env
+    ports:
+      - "8000:8000"
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+
+  # Runs separately from the API so jobs never run once per web worker.
+  scheduler:
+    build: ./backend
+    environment: *backend-env
+    command: python -m app.jobs.scheduler
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+
+  frontend:
+    build: ./frontend
+    ports:
+      - "8080:80"
+    depends_on:
+      - api
+
+  # Optional: for shared rate limits / Celery later.  docker compose --profile redis up
+  redis:
+    image: redis:7-alpine
+    profiles: ["redis"]
+    ports:
+      - "6379:6379"
+
+volumes:
+  pgdata:

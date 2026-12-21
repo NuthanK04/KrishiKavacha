@@ -1,0 +1,79 @@
+@import 'tailwindcss';
+@import '@fontsource-variable/atkinson-hyperlegible-next';
+@import '@fontsource-variable/noto-sans-kannada';
+@import '@fontsource-variable/noto-sans-devanagari';
+
+/*
+  KrishiKavach tokens
+  - Brand palette is fixed by the product brief.
+  - "board" colours are the painted APMC rate board used in the home hero.
+*/
+@theme {
+  --color-leaf: #216b42; /* primary green */
+  --color-leaf-dark: #14532d;
+  --color-leaf-light: #dcfce7;
+  --color-paper: #f8faf7; /* page background */
+  --color-turmeric: #eab308; /* accent yellow */
+  --color-turmeric-soft: #fef3c7;
+  --color-ink: #17231b; /* text */
+  --color-ink-muted: #4b5a50;
+  --color-rule: #d6dfd8; /* hairlines */
+  --color-board: #123f24; /* rate board background */
+  --color-board-line: #2a5a3c;
+  --color-chalk: #f2f5ee;
+  --color-alert: #b42318;
+  --color-alert-soft: #fdecea;
+
+  --font-sans:
+    'Atkinson Hyperlegible Next Variable', 'Noto Sans Kannada Variable',
+    'Noto Sans Devanagari Variable', system-ui, sans-serif;
+
+  --radius-sm: 4px;
+  --radius-md: 8px;
+}
+
+@layer base {
+  html {
+    background: var(--color-paper);
+    color: var(--color-ink);
+    font-family: var(--font-sans);
+    font-size: 17px; /* large, readable base for farmers on small phones */
+    line-height: 1.55;
+    -webkit-text-size-adjust: 100%;
+  }
+  html:lang(kn),
+  html:lang(hi) {
+    line-height: 1.7; /* Indic scripts need taller lines */
+  }
+  h1,
+  h2,
+  h3 {
+    line-height: 1.2;
+    text-wrap: balance;
+    letter-spacing: -0.01em;
+  }
+  p {
+    text-wrap: pretty;
+  }
+  :focus-visible {
+    outline: 3px solid var(--color-turmeric);
+    outline-offset: 2px;
+    border-radius: 2px;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      transition-duration: 0.01ms !important;
+    }
+  }
+}
+
+@utility figures {
+  font-variant-numeric: tabular-nums lining-nums;
+}
+
+@utility measure {
+  max-width: 68ch;
+}
