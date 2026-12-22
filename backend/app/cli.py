@@ -19,7 +19,7 @@ import random
 from datetime import timedelta
 from pathlib import Path
 
-from sqlalchemy import delete, exists
+from sqlalchemy import delete, exists, select, update
 
 from app.core.config import get_settings
 from app.core.logging import configure_logging
@@ -31,7 +31,14 @@ from app.integrations.government.base import RawPriceRecord
 from app.jobs.daily_alerts import run_alerts
 from app.jobs.fetch_prices import run_fetch_prices
 from app.jobs.retry_notifications import run_retention, run_retries
-from app.models import District, Market, MarketPrice, Subscription
+from app.models import (
+    District,
+    Market,
+    MarketPrice,
+    PriceReport,
+    Subscription,
+    TraderOfferCheck,
+)
 from app.utils.date_utils import today_in
 
 logger = logging.getLogger("krishikavach.cli")
@@ -171,11 +178,19 @@ def cmd_demo(args: argparse.Namespace) -> None:
             )
     else:
         with session_scope(factory) as s:
+            demo_price_ids = select(MarketPrice.id).where(MarketPrice.is_demo.is_(True))
+            s.execute(
+                update(TraderOfferCheck)
+                .where(TraderOfferCheck.market_price_id.in_(demo_price_ids))
+                .values(market_price_id=None)
+            )
             removed = s.execute(delete(MarketPrice).where(MarketPrice.is_demo.is_(True))).rowcount
             orphan_markets = s.execute(
                 delete(Market).where(
                     ~exists().where(MarketPrice.market_id == Market.id),
                     ~exists().where(Subscription.market_id == Market.id),
+                    ~exists().where(TraderOfferCheck.market_id == Market.id),
+                    ~exists().where(PriceReport.market_id == Market.id),
                 )
             ).rowcount
             orphan_districts = s.execute(

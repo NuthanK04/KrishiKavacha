@@ -9,7 +9,7 @@ from sqlalchemy import text
 from sqlalchemy.orm import Session, sessionmaker
 
 from app.core.config import Settings
-from app.ingestion.collector import collect_data_gov
+from app.ingestion.collector import collect_live_prices
 
 logger = logging.getLogger(__name__)
 
@@ -28,7 +28,7 @@ def run_fetch_prices(
             logger.warning("Price ingestion already running; skipping this run")
             return [{"status": "skipped", "reason": "already running"}]
         try:
-            logs = collect_data_gov(session, settings, trigger=trigger)
+            logs = collect_live_prices(session, settings, trigger=trigger)
             session.commit()
             return [
                 {

@@ -62,6 +62,10 @@ class Settings(BaseSettings):
     data_gov_api_key: SecretStr = SecretStr("")
     data_gov_resource_id: str = "9ef84268-d588-465a-a308-a864a43d0070"
     data_gov_base_url: str = "https://api.data.gov.in"
+    # Keyless AGMARKNET mirror fallback used when DATA_GOV_API_KEY is empty.
+    mandi_api_enabled: bool = True
+    mandi_api_base_url: str = "https://mandi-api.onrender.com"
+    mandi_api_timeout_seconds: float = Field(default=45.0, gt=0, le=120)
 
     # SMS — mock and disabled by default; real sending needs explicit configuration.
     sms_provider: SmsProvider = SmsProvider.MOCK
@@ -135,7 +139,7 @@ class Settings(BaseSettings):
             ) from exc
         return value
 
-    @field_validator("data_gov_base_url", "frontend_url")
+    @field_validator("data_gov_base_url", "mandi_api_base_url", "frontend_url")
     @classmethod
     def _strip_trailing_slash(cls, value: str) -> str:
         return value.rstrip("/")
@@ -171,6 +175,10 @@ class Settings(BaseSettings):
     @property
     def data_gov_configured(self) -> bool:
         return bool(self.data_gov_api_key.get_secret_value())
+
+    @property
+    def live_source_configured(self) -> bool:
+        return self.data_gov_configured or self.mandi_api_enabled
 
     @property
     def cors_origins(self) -> list[str]:

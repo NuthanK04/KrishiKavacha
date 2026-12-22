@@ -74,10 +74,15 @@ def ready(settings: SettingsDep, request: Request, response: Response) -> Readin
         "configuration": ReadinessCheck(status="ok", detail="Settings loaded and validated"),
         "database": ReadinessCheck(status="ok" if db_ok else "failed", detail=db_detail),
         "government_data_api": ReadinessCheck(
-            status="ok" if settings.data_gov_configured else "not_configured",
-            detail="DATA_GOV_API_KEY is set"
+            status="ok" if settings.live_source_configured else "not_configured",
+            detail="DATA_GOV_API_KEY is set (direct api.data.gov.in)"
             if settings.data_gov_configured
-            else "DATA_GOV_API_KEY is empty; price ingestion is disabled",
+            else (
+                f"Using keyless AGMARKNET mirror ({settings.mandi_api_base_url}); "
+                "set DATA_GOV_API_KEY for direct api.data.gov.in"
+                if settings.mandi_api_enabled
+                else "DATA_GOV_API_KEY is empty and MANDI_API_ENABLED=false; ingestion disabled"
+            ),
         ),
         "sms": ReadinessCheck(
             status="ok",

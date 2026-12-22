@@ -16,6 +16,7 @@ from app.ingestion.validator import validate
 from app.integrations.government.base import RawPriceRecord, field_key, map_record
 from app.integrations.government.csv_importer import CsvPriceSource
 from app.integrations.government.data_gov import DataGovClient
+from app.integrations.government.mandi_api import MandiApiClient
 
 FIXTURES = Path(__file__).resolve().parents[1] / "fixtures"
 TODAY = date(2026, 12, 19)
@@ -193,3 +194,49 @@ class TestDataGovClient:
         with pytest.raises(UpstreamServiceError, match="403"):
             list(_client(make_settings, handler).fetch())
         assert calls["n"] == 1
+
+
+class TestMandiApiClient:
+    def test_fetches_latest_and_commodities_with_dedup(self, make_settings) -> None:
+        row = {
+            "state": "Karnataka",
+            "district": "Kolar",
+            "market": "Kolar APMC",
+            "commodity": "Tomato",
+            "variety": "Local",
+            "grade": "FAQ",
+            "arrival_date": "2026-12-21",
+            "min_price": 1000,
+            "max_price": 2000,
+            "modal_price": 1500,
+        }
+
+        def handler(request: httpx.Request) -> httpx.Response:
+            if request.url.path == "/v1/commodities":
+                return httpx.Response(200, json={"success": True, "data": ["Tomato"]})
+            return httpx.Response(200, json={"success": True, "data": [row]})
+
+        settings = make_settings(mandi_api_enabled=True)
+        http = httpx.Client(transport=httpx.MockTransport(handler))
+        client = MandiApiClient(settings, state="Karnataka", commodities=["Tomato"], http=http)
+        assert client.list_commodities() == ["Tomato"]
+        records = list(client.fetch())
+        assert len(records) == 1
+        assert records[0].source == "AGMARKNET_MIRROR"
+        assert records[0].market == "Kolar APMC"
+        assert normalize(records[0]).modal_price_per_kg == Decimal("15.0000")
+
+    def test_retries_503_then_succeeds(self, make_settings) -> None:
+        calls = {"n": 0}
+
+        def handler(request: httpx.Request) -> httpx.Response:
+            calls["n"] += 1
+            if calls["n"] == 1:
+                return httpx.Response(503)
+            return httpx.Response(200, json={"success": True, "data": []})
+
+        settings = make_settings(mandi_api_enabled=True)
+        http = httpx.Client(transport=httpx.MockTransport(handler))
+        client = MandiApiClient(settings, state="Karnataka", http=http, sleep=lambda _: None)
+        assert list(client.fetch()) == []
+        assert calls["n"] == 2
