@@ -70,6 +70,16 @@ def _find_commodity(session: Session, text: str) -> Commodity | None:
     return session.get(Commodity, best[1]) if best else None
 
 
+def _core_market_name(name: str) -> str:
+    """Strip common 'APMC' prefixes/suffixes so 'Kolar APMC' matches 'kolar'."""
+    value = normalize_alias(name)
+    if value.endswith(" apmc"):
+        value = value[:-5].strip()
+    if value.startswith("apmc "):
+        value = value[5:].strip()
+    return value
+
+
 def _find_market(session: Session, text: str) -> Market | None:
     lowered = normalize_alias(text)
     candidates: list[str] = []
@@ -79,11 +89,16 @@ def _find_market(session: Session, text: str) -> Market | None:
     markets = session.execute(
         select(Market, District.name).join(District).where(Market.is_active.is_(True))
     ).all()
-    for market, _district in sorted(markets, key=lambda r: -len(r[0].name)):
+    for market, _district in sorted(markets, key=lambda r: -len(_core_market_name(r[0].name))):
         name = market.name.lower()
-        if name in lowered or any(c == name or name.startswith(c) for c in candidates):
+        core = _core_market_name(name)
+        if (
+            name in lowered
+            or (len(core) >= 3 and core in lowered)
+            or any(c in (name, core) or name.startswith(c) for c in candidates)
+        ):
             return market
-    for market, district_name in markets:
+    for market, district_name in sorted(markets, key=lambda r: r[0].name):
         if district_name.lower() in lowered or district_name.lower() in candidates:
             return market
     return None
