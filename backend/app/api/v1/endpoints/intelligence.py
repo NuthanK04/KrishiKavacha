@@ -53,9 +53,18 @@ def anomalies(
     settings: SettingsDep,
     days: Annotated[int, Query(ge=1, le=365)] = 30,
     min_checks: Annotated[int, Query(ge=1, le=100)] = 3,
+    category: str | None = None,
+    exclude_livestock: bool = True,
 ) -> AnomalyResponse:
     """Aggregated and anonymous. Groups with fewer than `min_checks` flagged checks are hidden."""
-    return analytics_service.anomalies(db, settings, days=days, min_checks=min_checks)
+    return analytics_service.anomalies(
+        db,
+        settings,
+        days=days,
+        min_checks=min_checks,
+        category=category,
+        exclude_livestock=exclude_livestock,
+    )
 
 
 @router.get("/forecasts", response_model=ForecastResponse)
@@ -63,7 +72,14 @@ def forecasts(
     db: DbDep, settings: SettingsDep, market_id: int | None = None, commodity_id: int | None = None
 ) -> ForecastResponse:
     stmt = (
-        select(PriceForecast, Market.name, Commodity.name)
+        select(
+            PriceForecast,
+            Market.name,
+            Commodity.name,
+            Commodity.kannada_name,
+            Commodity.hindi_name,
+            Commodity.category,
+        )
         .join(Market, Market.id == PriceForecast.market_id)
         .join(Commodity, Commodity.id == PriceForecast.commodity_id)
         .where(PriceForecast.forecast_date >= today_in(settings.timezone))
@@ -80,6 +96,9 @@ def forecasts(
             market_name=mn,
             commodity_id=f.commodity_id,
             commodity_name=cn,
+            commodity_kannada_name=kn,
+            commodity_hindi_name=hi,
+            category=cat,
             forecast_date=f.forecast_date,
             horizon_days=f.horizon_days,
             predicted_price_per_kg=f.predicted_price,
@@ -89,7 +108,7 @@ def forecasts(
             metrics=f.metrics,
             generated_at=f.generated_at,
         )
-        for f, mn, cn in db.execute(stmt).all()
+        for f, mn, cn, kn, hi, cat in db.execute(stmt).all()
     ]
     return ForecastResponse(
         items=items,

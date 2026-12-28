@@ -377,6 +377,9 @@ export interface AnomalyGroup {
   market_name: string
   commodity_id: number
   commodity_name: string
+  commodity_kannada_name?: string | null
+  commodity_hindi_name?: string | null
+  category?: string
   unusually_low_checks: number
   total_checks: number
   median_percent_below: number | null
@@ -388,6 +391,9 @@ export interface PriceSpike {
   market_name: string
   commodity_id: number
   commodity_name: string
+  commodity_kannada_name?: string | null
+  commodity_hindi_name?: string | null
+  category?: string
   variety: string
   price_date: string
   modal_price_per_kg: number
@@ -407,6 +413,9 @@ export interface ForecastItem {
   market_name: string
   commodity_id: number
   commodity_name: string
+  commodity_kannada_name?: string | null
+  commodity_hindi_name?: string | null
+  category?: string
   forecast_date: string
   horizon_days: number
   predicted_price_per_kg: number

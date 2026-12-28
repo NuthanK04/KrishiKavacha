@@ -88,8 +88,9 @@ export const endpoints = {
     candidates: (SellingCosts & { market_id: number })[]
     state_id?: number
   }) => post<BestMarket>('/intelligence/best-market', body),
-  anomalies: (p: { days?: number; min_checks?: number } = {}) =>
-    get<AnomalyResponse>('/intelligence/anomalies', p),
+  anomalies: (
+    p: { days?: number; min_checks?: number; category?: string; exclude_livestock?: boolean } = {},
+  ) => get<AnomalyResponse>('/intelligence/anomalies', p),
   forecasts: (p: { market_id?: number; commodity_id?: number } = {}) =>
     get<ForecastResponse>('/intelligence/forecasts', p),
   voiceQuery: (text: string, language?: string) =>

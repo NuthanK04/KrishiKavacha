@@ -154,6 +154,9 @@ class AnomalyGroup(BaseModel):
     market_name: str
     commodity_id: int
     commodity_name: str
+    commodity_kannada_name: str | None = None
+    commodity_hindi_name: str | None = None
+    category: str = "other"
     unusually_low_checks: int
     total_checks: int
     median_percent_below: Num | None
@@ -165,6 +168,9 @@ class PriceSpike(BaseModel):
     market_name: str
     commodity_id: int
     commodity_name: str
+    commodity_kannada_name: str | None = None
+    commodity_hindi_name: str | None = None
+    category: str = "other"
     variety: str
     price_date: date
     modal_price_per_kg: Num
@@ -184,6 +190,9 @@ class ForecastOut(BaseModel):
     market_name: str
     commodity_id: int
     commodity_name: str
+    commodity_kannada_name: str | None = None
+    commodity_hindi_name: str | None = None
+    category: str = "other"
     forecast_date: date
     horizon_days: int
     predicted_price_per_kg: Num

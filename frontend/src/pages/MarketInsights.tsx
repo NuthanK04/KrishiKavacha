@@ -11,18 +11,26 @@ import { Badge, EmptyState, ErrorState, Notice, Skeleton } from '@/components/ui
 import { Field, Select } from '@/components/ui/form'
 import { useCommodities, useMarkets } from '@/hooks/useReference'
 import { endpoints } from '@/services/endpoints'
-import { kgPrice, shortDate } from '@/utils/format'
+import { commodityLabel, kgPrice, shortDate } from '@/utils/format'
+
+const CATEGORIES = ['vegetable', 'fruit', 'grain', 'pulse', 'oilseed', 'spice', 'other'] as const
 
 export default function MarketInsights() {
   const { t, i18n } = useTranslation()
   const [days, setDays] = useState(30)
+  const [category, setCategory] = useState('')
   const [direction, setDirection] = useState<'all' | 'up' | 'down'>('all')
   const [marketId, setMarketId] = useState<string>('')
   const [commodityId, setCommodityId] = useState<string>('')
 
   const anomalies = useQuery({
-    queryKey: ['anomalies', days],
-    queryFn: () => endpoints.anomalies({ days }),
+    queryKey: ['anomalies', days, category],
+    queryFn: () =>
+      endpoints.anomalies({
+        days,
+        category: category || undefined,
+        exclude_livestock: true,
+      }),
   })
 
   const forecasts = useQuery({
@@ -73,20 +81,36 @@ export default function MarketInsights() {
                 </Button>
               ))}
             </div>
-            <div className="w-40">
-              <Field label={t('history.range')}>
-                {(p) => (
-                  <Select
-                    {...p}
-                    value={String(days)}
-                    onChange={(e) => setDays(Number(e.target.value))}
-                  >
-                    <option value="7">{t('history.days', { count: 7 })}</option>
-                    <option value="30">{t('history.days', { count: 30 })}</option>
-                    <option value="90">{t('history.days', { count: 90 })}</option>
-                  </Select>
-                )}
-              </Field>
+            <div className="flex flex-wrap gap-3">
+              <div className="w-44">
+                <Field label={t('common.commodity')}>
+                  {(p) => (
+                    <Select {...p} value={category} onChange={(e) => setCategory(e.target.value)}>
+                      <option value="">{t('common.allCrops')}</option>
+                      {CATEGORIES.map((cat) => (
+                        <option key={cat} value={cat}>
+                          {t(`common.category.${cat}`)}
+                        </option>
+                      ))}
+                    </Select>
+                  )}
+                </Field>
+              </div>
+              <div className="w-40">
+                <Field label={t('history.range')}>
+                  {(p) => (
+                    <Select
+                      {...p}
+                      value={String(days)}
+                      onChange={(e) => setDays(Number(e.target.value))}
+                    >
+                      <option value="7">{t('history.days', { count: 7 })}</option>
+                      <option value="30">{t('history.days', { count: 30 })}</option>
+                      <option value="90">{t('history.days', { count: 90 })}</option>
+                    </Select>
+                  )}
+                </Field>
+              </div>
             </div>
           </div>
 
@@ -140,7 +164,7 @@ export default function MarketInsights() {
                               className="hover:bg-paper/60"
                             >
                               <td className="px-4 py-3 font-semibold text-ink">
-                                {s.commodity_name}
+                                {commodityLabel(s, i18n.language)}
                                 {s.variety && s.variety !== s.commodity_name && (
                                   <span className="ml-1 text-xs font-normal text-ink-muted">
                                     ({s.variety})
@@ -198,7 +222,9 @@ export default function MarketInsights() {
                       >
                         <div className="flex items-start justify-between gap-2">
                           <div>
-                            <h3 className="font-bold text-ink">{g.commodity_name}</h3>
+                            <h3 className="font-bold text-ink">
+                              {commodityLabel(g, i18n.language)}
+                            </h3>
                             <p className="text-sm text-ink-muted">{g.market_name}</p>
                           </div>
                           <Badge tone="bad" className="figures">
@@ -293,7 +319,9 @@ export default function MarketInsights() {
                           <tr
                             key={`${f.market_id}-${f.commodity_id}-${f.forecast_date}-${f.horizon_days}`}
                           >
-                            <td className="px-4 py-3 font-semibold">{f.commodity_name}</td>
+                            <td className="px-4 py-3 font-semibold">
+                              {commodityLabel(f, i18n.language)}
+                            </td>
                             <td className="px-4 py-3">{f.market_name}</td>
                             <td className="px-4 py-3 whitespace-nowrap figures">
                               {shortDate(f.forecast_date, i18n.language)}

@@ -1,12 +1,14 @@
 import { screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { VoiceAssistant } from '@/components/farmer/VoiceAssistant'
 import { AppLayout } from '@/components/layout/AppLayout'
 import { LanguageSwitcher } from '@/components/layout/LanguageSwitcher'
 import { OfferForm } from '@/components/market/OfferForm'
 import { PriceTable } from '@/components/market/PriceTable'
 import { DemoBanner, ErrorState } from '@/components/ui/feedback'
 import i18n from '@/lib/i18n'
+import MarketInsights from '@/pages/MarketInsights'
 import { endpoints } from '@/services/endpoints'
 import type { OfferCheck } from '@/types/api'
 import { price, renderWithProviders } from './helpers'
@@ -17,6 +19,9 @@ vi.mock('@/services/endpoints', () => ({
     markets: vi.fn(),
     verifyOffer: vi.fn(),
     createReport: vi.fn(),
+    anomalies: vi.fn(),
+    forecasts: vi.fn(),
+    voiceQuery: vi.fn(),
     me: vi.fn(),
   },
 }))
@@ -121,6 +126,7 @@ describe('navigation', () => {
       'Price history',
       'Check an offer',
       'Best market',
+      'Insights',
     ])
       expect(within(menu).getByRole('link', { name })).toBeInTheDocument()
     expect(within(menu).getByRole('link', { name: 'Get SMS alerts' })).toHaveAttribute(
@@ -214,5 +220,101 @@ describe('offer calculator', () => {
       anonymous: true,
       offered_price_per_kg: 8,
     })
+  })
+})
+
+describe('VoiceAssistant', () => {
+  it('opens dialog, submits a query, and renders grounded answer', async () => {
+    mocked.voiceQuery.mockResolvedValue({
+      answer: 'Tomato Kolar APMC: Rs.17/kg. Source: AGMARKNET',
+      language: 'en',
+      intent: 'price_query',
+      commodity_id: 1,
+      market_id: 7,
+      price_date: '2026-12-21',
+      grounded: true,
+    })
+    await i18n.changeLanguage('en')
+    renderWithProviders(<VoiceAssistant />)
+    const user = userEvent.setup()
+
+    await user.click(screen.getByRole('button', { name: 'Voice assistant' }))
+    expect(await screen.findByText('Ask about market prices')).toBeInTheDocument()
+    await user.click(screen.getByRole('button', { name: 'Tomato price in Kolar' }))
+
+    await waitFor(() =>
+      expect(mocked.voiceQuery).toHaveBeenCalledWith('Tomato price in Kolar', 'en'),
+    )
+    expect(
+      await screen.findByText('Tomato Kolar APMC: Rs.17/kg. Source: AGMARKNET'),
+    ).toBeInTheDocument()
+    expect(screen.getByText('From market records')).toBeInTheDocument()
+    expect(screen.getByRole('link', { name: /View price history/ })).toHaveAttribute(
+      'href',
+      '/history?market_id=7&commodity_id=1',
+    )
+  })
+})
+
+describe('MarketInsights', () => {
+  it('renders localized crop names, filters spikes, and handles empty forecasts', async () => {
+    mocked.anomalies.mockResolvedValue({
+      days: 30,
+      offer_groups: [],
+      price_spikes: [
+        {
+          market_id: 7,
+          market_name: 'Kolar APMC',
+          commodity_id: 1,
+          commodity_name: 'Tomato',
+          commodity_kannada_name: 'ಟೊಮೇಟೊ',
+          commodity_hindi_name: 'टमाटर',
+          category: 'vegetable',
+          variety: 'Tomato',
+          price_date: '2026-12-26',
+          modal_price_per_kg: 18,
+          previous_modal_price_per_kg: 12,
+          change_percent: 50,
+        },
+        {
+          market_id: 8,
+          market_name: 'Bangarpet APMC',
+          commodity_id: 2,
+          commodity_name: 'Cucumber',
+          commodity_kannada_name: 'ಸೌತೆಕಾಯಿ',
+          commodity_hindi_name: 'खीरा',
+          category: 'vegetable',
+          variety: 'Cucumbar',
+          price_date: '2026-12-24',
+          modal_price_per_kg: 13,
+          previous_modal_price_per_kg: 26,
+          change_percent: -50,
+        },
+      ],
+      note: 'Spikes may be real market moves or source data errors.',
+    })
+    mocked.forecasts.mockResolvedValue({
+      items: [],
+      note: 'Forecasts are model estimates, not official prices.',
+    })
+
+    await i18n.changeLanguage('kn')
+    renderWithProviders(<MarketInsights />)
+    expect(await screen.findByText('ಟೊಮೇಟೊ')).toBeInTheDocument()
+    expect(screen.getByText('ಸೌತೆಕಾಯಿ')).toBeInTheDocument()
+    expect(mocked.anomalies).toHaveBeenCalledWith({
+      days: 30,
+      category: undefined,
+      exclude_livestock: true,
+    })
+
+    const user = userEvent.setup()
+    await user.click(screen.getByRole('button', { name: 'ಏರಿಕೆ' }))
+    expect(screen.getByText('ಟೊಮೇಟೊ')).toBeInTheDocument()
+    expect(screen.queryByText('ಸೌತೆಕಾಯಿ')).not.toBeInTheDocument()
+
+    await user.click(screen.getByRole('tab', { name: 'ದರ ಮುನ್ಸೂಚನೆ' }))
+    expect(await screen.findByText('ಇನ್ನೂ ಪ್ರಕಟಿತ ಮುನ್ಸೂಚನೆಗಳಿಲ್ಲ')).toBeInTheDocument()
+    await i18n.changeLanguage('en')
   })
 })

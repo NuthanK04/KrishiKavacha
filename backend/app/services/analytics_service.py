@@ -27,18 +27,42 @@ from app.schemas.intelligence import AnomalyGroup, AnomalyResponse, PriceSpike
 from app.utils.date_utils import today_in, utcnow
 
 SPIKE_PERCENT = Decimal("50")
+# Livestock entries occasionally reported by mandi feeds; hidden from crop spikes by default.
+LIVESTOCK_NAMES = {
+    "bull",
+    "calf",
+    "cow",
+    "goat",
+    "he buffalo",
+    "ox",
+    "ram",
+    "she buffalo",
+    "sheep",
+    "pig",
+    "buffalo",
+    "horse",
+}
 
 
 def anomalies(
-    session: Session, settings: Settings, *, days: int = 30, min_checks: int = 1
+    session: Session,
+    settings: Settings,
+    *,
+    days: int = 30,
+    min_checks: int = 1,
+    category: str | None = None,
+    exclude_livestock: bool = True,
 ) -> AnomalyResponse:
     since = utcnow() - timedelta(days=days)
-    rows = session.execute(
+    offer_stmt = (
         select(
             TraderOfferCheck.market_id,
             Market.name,
             TraderOfferCheck.commodity_id,
             Commodity.name,
+            Commodity.kannada_name,
+            Commodity.hindi_name,
+            Commodity.category,
             TraderOfferCheck.assessment,
             TraderOfferCheck.percentage_difference,
             TraderOfferCheck.created_at,
@@ -46,14 +70,33 @@ def anomalies(
         .join(Market, Market.id == TraderOfferCheck.market_id)
         .join(Commodity, Commodity.id == TraderOfferCheck.commodity_id)
         .where(TraderOfferCheck.created_at >= since)
-    ).all()
+    )
+    if category:
+        offer_stmt = offer_stmt.where(Commodity.category == category)
+    if exclude_livestock:
+        offer_stmt = offer_stmt.where(func.lower(Commodity.name).not_in(LIVESTOCK_NAMES))
+    rows = session.execute(offer_stmt).all()
     groups: dict[tuple[int, int], dict] = {}
-    for market_id, market_name, commodity_id, commodity_name, level, pct, created in rows:
+    for (
+        market_id,
+        market_name,
+        commodity_id,
+        commodity_name,
+        kn_name,
+        hi_name,
+        cat,
+        level,
+        pct,
+        created,
+    ) in rows:
         g = groups.setdefault(
             (market_id, commodity_id),
             {
                 "market_name": market_name,
                 "commodity_name": commodity_name,
+                "commodity_kannada_name": kn_name,
+                "commodity_hindi_name": hi_name,
+                "category": cat,
                 "total": 0,
                 "low": 0,
                 "pcts": [],
@@ -72,6 +115,9 @@ def anomalies(
             market_name=g["market_name"],
             commodity_id=cid,
             commodity_name=g["commodity_name"],
+            commodity_kannada_name=g["commodity_kannada_name"],
+            commodity_hindi_name=g["commodity_hindi_name"],
+            category=g["category"],
             unusually_low_checks=g["low"],
             total_checks=g["total"],
             median_percent_below=Decimal(statistics.median(g["pcts"])).quantize(Decimal("0.01"))
@@ -109,20 +155,34 @@ def anomalies(
         .subquery()
     )
     change = (inner.c.modal_price_per_kg - inner.c.prev) / inner.c.prev * 100
-    spikes_rows = session.execute(
-        select(inner, Market.name, Commodity.name, change.label("chg"))
+    spikes_stmt = (
+        select(
+            inner,
+            Market.name,
+            Commodity.name,
+            Commodity.kannada_name,
+            Commodity.hindi_name,
+            Commodity.category,
+            change.label("chg"),
+        )
         .join(Market, Market.id == inner.c.market_id)
         .join(Commodity, Commodity.id == inner.c.commodity_id)
         .where(inner.c.prev > 0, func.abs(change) >= SPIKE_PERCENT)
-        .order_by(inner.c.price_date.desc())
-        .limit(50)
-    ).all()
+    )
+    if category:
+        spikes_stmt = spikes_stmt.where(Commodity.category == category)
+    if exclude_livestock:
+        spikes_stmt = spikes_stmt.where(func.lower(Commodity.name).not_in(LIVESTOCK_NAMES))
+    spikes_rows = session.execute(spikes_stmt.order_by(inner.c.price_date.desc()).limit(50)).all()
     spikes = [
         PriceSpike(
             market_id=r.market_id,
             market_name=r[6],
             commodity_id=r.commodity_id,
             commodity_name=r[7],
+            commodity_kannada_name=r[8],
+            commodity_hindi_name=r[9],
+            category=r[10],
             variety=r.variety,
             price_date=r.price_date,
             modal_price_per_kg=r.modal_price_per_kg,

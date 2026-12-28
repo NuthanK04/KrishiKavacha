@@ -96,13 +96,18 @@ def resolve_commodity(session: Session, text: str) -> Commodity | None:
 
 
 def resolve_market(session: Session, text: str) -> Market | None:
-    """Match a market by exact name, then by prefix (e.g. 'kolar' -> 'Kolar')."""
+    """Match a market by exact name, '<name> apmc', prefix, then district."""
     key = normalize_alias(text)
-    market = session.scalar(
-        select(Market).where(func.lower(Market.name) == key, Market.is_active.is_(True))
-    )
-    if market:
-        return market
+    if not key:
+        return None
+    for candidate_name in (key, f"{key} apmc", f"apmc {key}"):
+        market = session.scalar(
+            select(Market).where(
+                func.lower(Market.name) == candidate_name, Market.is_active.is_(True)
+            )
+        )
+        if market:
+            return market
     candidates = session.scalars(
         select(Market)
         .where(func.lower(Market.name).startswith(key), Market.is_active.is_(True))
