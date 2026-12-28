@@ -2,10 +2,12 @@ import { api } from '@/services/api'
 import type {
   AdminDashboard,
   AdminFarmer,
+  AnomalyResponse,
   BestMarket,
   Commodity,
   District,
   FarmerProfile,
+  ForecastResponse,
   IngestionLog,
   Market,
   Me,
@@ -23,6 +25,7 @@ import type {
   Subscription,
   SystemHealth,
   Tokens,
+  VoiceAnswer,
 } from '@/types/api'
 
 type Params = Record<string, string | number | boolean | number[] | undefined | null>
@@ -85,6 +88,12 @@ export const endpoints = {
     candidates: (SellingCosts & { market_id: number })[]
     state_id?: number
   }) => post<BestMarket>('/intelligence/best-market', body),
+  anomalies: (p: { days?: number; min_checks?: number } = {}) =>
+    get<AnomalyResponse>('/intelligence/anomalies', p),
+  forecasts: (p: { market_id?: number; commodity_id?: number } = {}) =>
+    get<ForecastResponse>('/intelligence/forecasts', p),
+  voiceQuery: (text: string, language?: string) =>
+    post<VoiceAnswer>('/voice/query', { text, language }),
 
   // auth
   register: (body: {

@@ -2,6 +2,7 @@ import { Menu, X } from 'lucide-react'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link, NavLink, Outlet, useLocation } from 'react-router'
+import { VoiceAssistant } from '@/components/farmer/VoiceAssistant'
 import { Button } from '@/components/ui/button'
 import { useAuth } from '@/contexts/AuthContext'
 import { cn } from '@/lib/utils'
@@ -14,6 +15,7 @@ const NAV = [
   { to: '/history', key: 'nav.history' },
   { to: '/check-offer', key: 'nav.check' },
   { to: '/best-market', key: 'nav.best' },
+  { to: '/insights', key: 'nav.insights' },
 ] as const
 
 function NavItems({ onNavigate }: { onNavigate?: () => void }) {
@@ -117,6 +119,8 @@ export function AppLayout() {
       <main id="main" key={location.pathname} className="flex-1">
         <Outlet />
       </main>
+
+      <VoiceAssistant />
 
       <footer className="mt-16 bg-leaf-dark text-leaf-light">
         <div className="mx-auto grid max-w-6xl gap-8 px-4 py-10 md:grid-cols-[1fr_auto]">

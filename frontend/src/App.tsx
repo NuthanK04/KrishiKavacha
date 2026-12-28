@@ -12,6 +12,7 @@ const MarketComparison = lazy(() => import('@/pages/MarketComparison'))
 const PriceHistory = lazy(() => import('@/pages/PriceHistory'))
 const FairPriceCalculator = lazy(() => import('@/pages/FairPriceCalculator'))
 const BestMarket = lazy(() => import('@/pages/BestMarket'))
+const MarketInsights = lazy(() => import('@/pages/MarketInsights'))
 const Login = lazy(() => import('@/pages/Login'))
 const Register = lazy(() => import('@/pages/Register'))
 const FarmerDashboard = lazy(() => import('@/pages/FarmerDashboard'))
@@ -36,6 +37,7 @@ const routes = [
       { path: 'history', element: page(<PriceHistory />) },
       { path: 'check-offer', element: page(<FairPriceCalculator />) },
       { path: 'best-market', element: page(<BestMarket />) },
+      { path: 'insights', element: page(<MarketInsights />) },
       { path: 'login', element: page(<Login />) },
       { path: 'register', element: page(<Register />) },
       { path: 'about', element: page(<About />) },

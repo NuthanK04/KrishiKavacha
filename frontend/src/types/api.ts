@@ -371,3 +371,63 @@ export interface SystemHealth {
   environment: string
   version: string
 }
+
+export interface AnomalyGroup {
+  market_id: number
+  market_name: string
+  commodity_id: number
+  commodity_name: string
+  unusually_low_checks: number
+  total_checks: number
+  median_percent_below: number | null
+  last_seen: string
+}
+
+export interface PriceSpike {
+  market_id: number
+  market_name: string
+  commodity_id: number
+  commodity_name: string
+  variety: string
+  price_date: string
+  modal_price_per_kg: number
+  previous_modal_price_per_kg: number
+  change_percent: number
+}
+
+export interface AnomalyResponse {
+  days: number
+  offer_groups: AnomalyGroup[]
+  price_spikes: PriceSpike[]
+  note: string
+}
+
+export interface ForecastItem {
+  market_id: number
+  market_name: string
+  commodity_id: number
+  commodity_name: string
+  forecast_date: string
+  horizon_days: number
+  predicted_price_per_kg: number
+  lower_bound: number | null
+  upper_bound: number | null
+  model_version: string
+  metrics: Record<string, unknown> | null
+  generated_at: string
+}
+
+export interface ForecastResponse {
+  items: ForecastItem[]
+  note: string
+}
+
+export interface VoiceAnswer {
+  answer: string
+  language: string
+  intent: string
+  commodity_id: number | null
+  market_id: number | null
+  price_date: string | null
+  grounded: boolean
+}
