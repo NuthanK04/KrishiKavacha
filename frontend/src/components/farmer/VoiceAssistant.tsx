@@ -88,7 +88,8 @@ export function VoiceAssistant() {
     if (!ttsSupported) return
     stopSpeaking()
     const utterance = new SpeechSynthesisUtterance(message)
-    utterance.lang = LANG_TAGS[(messageLang as Language) in LANG_TAGS ? (messageLang as Language) : lang]
+    utterance.lang =
+      LANG_TAGS[(messageLang as Language) in LANG_TAGS ? (messageLang as Language) : lang]
     utterance.rate = 0.95
     utterance.onend = () => setSpeaking(false)
     utterance.onerror = () => setSpeaking(false)

@@ -23,8 +23,18 @@ def test_ready_checks_database(client: TestClient) -> None:
     body = response.json()
     assert body["status"] == "ready"
     assert body["checks"]["database"]["status"] == "ok"
-    assert body["checks"]["government_data_api"]["status"] == "not_configured"
+    assert body["checks"]["government_data_api"]["status"] == "ok"
+    assert "mirror" in body["checks"]["government_data_api"]["detail"]
     assert "provider=mock" in body["checks"]["sms"]["detail"]
+
+
+def test_ready_reports_not_configured_when_all_sources_disabled(app_factory) -> None:
+    with TestClient(app_factory(mandi_api_enabled=False, data_gov_api_key="")) as client:
+        response = client.get("/ready")
+    assert response.status_code == 200
+    body = response.json()
+    assert body["status"] == "ready"
+    assert body["checks"]["government_data_api"]["status"] == "not_configured"
 
 
 def test_ready_fails_when_database_unreachable(make_settings) -> None:

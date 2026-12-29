@@ -175,7 +175,7 @@ export default function MarketInsights() {
                               <td className="px-4 py-3 whitespace-nowrap figures">
                                 {shortDate(s.price_date, i18n.language)}
                               </td>
-                              <td className="px-4 py-3 text-right figures text-ink-muted">
+                              <td className="px-4 py-3 text-right text-ink-muted figures">
                                 ₹{kgPrice(s.previous_modal_price_per_kg)}
                               </td>
                               <td className="px-4 py-3 text-right font-bold figures">
